@@ -40,10 +40,11 @@ fun BlockDigits(
         val blockGapRatio = 0.16f
         val glyphGapRatio = 0.65f
         val rowsInBlocks = 5f + 4f * blockGapRatio
-        val columnsInBlocks = glyphs.sumOf { glyph ->
-            val columns = glyph.first().length
-            columns + (columns - 1) * blockGapRatio
-        } + (glyphs.size - 1) * glyphGapRatio
+        val glyphColumns = glyphs.sumOf { glyph -> glyph.first().length }
+        val columnGaps = glyphs.sumOf { glyph -> glyph.first().length - 1 }
+        val columnsInBlocks = glyphColumns +
+            columnGaps * blockGapRatio +
+            (glyphs.size - 1) * glyphGapRatio
         val block = min(size.width / columnsInBlocks, size.height / rowsInBlocks)
         val blockGap = block * blockGapRatio
         val glyphGap = block * glyphGapRatio
