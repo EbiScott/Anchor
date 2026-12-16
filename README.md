@@ -4,7 +4,7 @@ Native Android focus lock and usage-limits app. Working title: Anchor.
 
 ## Status
 
-Phase 0 scaffold. The app has Compose, the design tokens, a 3×5 block digit renderer, and a GitHub Actions debug APK workflow. The timer and session engine are not built yet.
+Phase 1 timer setup: presets, vertical duration bezel, heat-gradient block clock, slide-to-start, 3-2-1 countdown with haptics, and a dark session preview. On-device feel check is pending. The persistent session engine is not built yet.
 
 ## Build
 
