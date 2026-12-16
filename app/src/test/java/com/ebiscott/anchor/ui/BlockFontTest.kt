@@ -22,6 +22,15 @@ class BlockFontTest {
     }
 
     @Test
+    fun doneLettersUseThreeByFiveGrid() {
+        "DONE".forEach { letter ->
+            val glyph = BlockFont.glyph(letter)
+            assertEquals(5, glyph.size)
+            glyph.forEach { row -> assertEquals(3, row.length) }
+        }
+    }
+
+    @Test
     fun unsupportedCharacterFallsBackToBlank() {
         assertEquals(BlockFont.glyph(' '), BlockFont.glyph('x'))
     }

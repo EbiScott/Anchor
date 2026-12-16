@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.ebiscott.anchor.domain.MilestoneKind
 
 class Haptics(context: Context) {
     private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -39,6 +40,35 @@ class Haptics(context: Context) {
             if (target.hasAmplitudeControl()) amplitude else VibrationEffect.DEFAULT_AMPLITUDE
         )
         runCatching { target.vibrate(effect) }
+    }
+
+    fun milestone(kind: MilestoneKind) {
+        val target = vibrator ?: return
+        if (!target.hasVibrator()) return
+
+        val timings: LongArray
+        val amplitudes: IntArray
+        when (kind) {
+            MilestoneKind.ELAPSED -> {
+                timings = longArrayOf(0L, 55L, 70L, 55L, 70L, 135L)
+                amplitudes = intArrayOf(0, 150, 0, 190, 0, 240)
+            }
+            MilestoneKind.ENDING -> {
+                timings = longArrayOf(0L, 160L, 80L, 160L)
+                amplitudes = intArrayOf(0, 220, 0, 255)
+            }
+        }
+        val effect = if (target.hasAmplitudeControl()) {
+            VibrationEffect.createWaveform(timings, amplitudes, -1)
+        } else {
+            VibrationEffect.createWaveform(timings, -1)
+        }
+
+        try {
+            target.vibrate(effect)
+        } catch (_: Exception) {
+            vibratePredefined(VibrationEffect.EFFECT_CLICK, 120L, 220)
+        }
     }
 
     private fun vibratePredefined(effectId: Int, fallbackDuration: Long, fallbackAmplitude: Int) {

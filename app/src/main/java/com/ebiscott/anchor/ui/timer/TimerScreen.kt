@@ -47,6 +47,10 @@ fun TimerScreen(
     onSelectPreset: (TimerPreset) -> Unit,
     onMinutesChange: (Int) -> Unit,
     onStart: () -> Unit,
+    showExactAlarmWarning: Boolean = false,
+    onEnableExactAlarms: () -> Unit = {},
+    showNotificationWarning: Boolean = false,
+    onEnableNotifications: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val applyMinutes: (Int) -> Unit = { value ->
@@ -92,6 +96,15 @@ fun TimerScreen(
                     textAlign = TextAlign.Start,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
+                if (showExactAlarmWarning || showNotificationWarning) {
+                    Spacer(Modifier.weight(1f))
+                    AlertPermissionCard(
+                        showExactAlarmWarning = showExactAlarmWarning,
+                        onEnableExactAlarms = onEnableExactAlarms,
+                        showNotificationWarning = showNotificationWarning,
+                        onEnableNotifications = onEnableNotifications
+                    )
+                }
             }
             TimerBezelColumn(
                 minutes = state.minutes,
@@ -106,6 +119,58 @@ fun TimerScreen(
             haptics = haptics,
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+@Composable
+private fun AlertPermissionCard(
+    showExactAlarmWarning: Boolean,
+    onEnableExactAlarms: () -> Unit,
+    showNotificationWarning: Boolean,
+    onEnableNotifications: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = AnchorColors.Surface
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = "SESSION ALERTS NEED ACCESS",
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+                color = AnchorColors.Ink,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (showExactAlarmWarning) {
+                Text(
+                    text = "Allow exact alarms",
+                    color = AnchorColors.Accent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onEnableExactAlarms() }
+                        .padding(vertical = 5.dp)
+                )
+            }
+            if (showNotificationWarning) {
+                Text(
+                    text = "Allow notifications",
+                    color = AnchorColors.Accent,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onEnableNotifications() }
+                        .padding(vertical = 5.dp)
+                )
+            }
+        }
     }
 }
 
