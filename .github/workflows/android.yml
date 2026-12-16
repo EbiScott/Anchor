@@ -25,7 +25,28 @@ jobs:
           gradle-version: "9.9.3"
 
       - name: Build and test debug APK
-        run: gradle :app:assembleDebug :app:testDebugUnitTest --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug :app:testDebugUnitTest --stacktrace 2>&1 | tee gradle-build.log
+
+      - name: Upload Gradle log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: gradle-build.log
+
+      - name: Surface Gradle failures
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^e: |FAILED|FAILURE:|Execution failed|error:" gradle-build.log | head -n 40 | while IFS= read -r line; do
+            line="${line//'%'/'%25'}"
+            line="${line//$'\r'/'%0D'}"
+            line="${line//$'\n'/'%0A'}"
+            echo "::error::$line"
+          done || true
 
       - uses: actions/upload-artifact@v4
         with:

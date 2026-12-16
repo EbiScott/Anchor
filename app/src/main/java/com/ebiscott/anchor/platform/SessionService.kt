@@ -64,7 +64,7 @@ class SessionService : Service() {
                     allowCompletionNotification = false
                 )
             }
-            ACTION_ALARM -> handleAlarm(intent, current)
+            ACTION_ALARM -> intent?.let { handleAlarm(it, current) }
         }
         return START_STICKY
     }
