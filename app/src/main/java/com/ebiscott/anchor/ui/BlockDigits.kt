@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import kotlin.math.min
 
 internal object BlockFont {
     private val glyphs = mapOf(
@@ -36,15 +37,20 @@ fun BlockDigits(
         val glyphs = value.map(BlockFont::glyph)
         if (glyphs.isEmpty()) return@Canvas
 
-        val block = size.height / 5f
-        val blockGap = block * 0.16f
-        val glyphGap = block * 0.65f
-        val glyphWidths = glyphs.map { glyph ->
+        val blockGapRatio = 0.16f
+        val glyphGapRatio = 0.65f
+        val rowsInBlocks = 5f + 4f * blockGapRatio
+        val columnsInBlocks = glyphs.sumOf { glyph ->
             val columns = glyph.first().length
-            columns * block + (columns - 1) * blockGap
-        }
-        val totalWidth = glyphWidths.sum() + glyphGap * (glyphs.size - 1)
+            columns + (columns - 1) * blockGapRatio
+        } + (glyphs.size - 1) * glyphGapRatio
+        val block = min(size.width / columnsInBlocks, size.height / rowsInBlocks)
+        val blockGap = block * blockGapRatio
+        val glyphGap = block * glyphGapRatio
+        val totalWidth = columnsInBlocks * block
+        val totalHeight = rowsInBlocks * block
         var x = (size.width - totalWidth) / 2f
+        val top = (size.height - totalHeight) / 2f
 
         glyphs.forEachIndexed { glyphIndex, glyph ->
             glyph.forEachIndexed { row, pattern ->
@@ -54,14 +60,15 @@ fun BlockDigits(
                             color = color,
                             topLeft = Offset(
                                 x = x + column * (block + blockGap),
-                                y = row * (block + blockGap)
+                                y = top + row * (block + blockGap)
                             ),
                             size = Size(block, block)
                         )
                     }
                 }
             }
-            x += glyphWidths[glyphIndex] + glyphGap
+            val columns = glyph.first().length
+            x += columns * block + (columns - 1) * blockGap + glyphGap
         }
     }
 }
